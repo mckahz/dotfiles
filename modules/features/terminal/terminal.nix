@@ -49,11 +49,12 @@
 
       files.".zshenv".source = "${osConfig.flake}/modules/features/terminal/.zshenv";
       xdg.config.files."zsh/.zshrc".source = "${osConfig.flake}/modules/features/terminal/.zshrc";
+      xdg.config.files."zsh/dircolors".source = "${osConfig.flake}/modules/features/terminal/dircolors";
       xdg.config.files."zsh/.zsh_plugins.txt".source = "${osConfig.flake}/modules/features/terminal/.zsh_plugins.txt";
       xdg.config.files."zsh/.zsh_plugins_vim.txt".text = ''
         ${if osConfig.vim then "jeffreytse/zsh-vi-mode" else ""}
       '';
-      files.".antidote.zsh".text = ''
+      xdg.config.files."zsh/.antidote.zsh".text = ''
         source ${pkgs.antidote}/share/antidote/antidote.zsh
 
         antidote bundle <''${ZDOTDIR}/.zsh_plugins.txt >''${ZDOTDIR}/.zsh_plugins.zsh

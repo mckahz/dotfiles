@@ -38,5 +38,5 @@ export VISUAL="$EDITOR"
 export PAGER="less"
 export MANROFFOPT=-P-cto
 export MANLESS='\ MAN\ PAGE\ for\ $MAN_PN\ (?lline\ %l?L/%L.)\ '
-export MANPAGER="less -Du+B -Dd+208"
+export MANPAGER="less -Du+B -Dd+61"
 export LESS="--use-color -R -DN61 -DP10.61d -DS+kY -P \ ?f%f:Standard input. ?l(line\ %l?L/%L.)\ "
