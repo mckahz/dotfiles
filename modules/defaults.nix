@@ -90,6 +90,8 @@
 
             brightnessctl
             jq
+            unzip
+            file
 
             # Random applications
             mpv # Video player

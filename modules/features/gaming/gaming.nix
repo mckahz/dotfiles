@@ -4,6 +4,7 @@
   den.aspects.gaming.nixos = { pkgs, ... }: {
     environment.systemPackages = with pkgs; [
       shtris
+      r2modman
       antimicrox
       wine # exclusively for pkmcc
     ];
