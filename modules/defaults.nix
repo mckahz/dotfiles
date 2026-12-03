@@ -81,7 +81,7 @@
 
           nixpkgs.config.allowUnfree = true;
 
-          fonts.packages = with pkgs; [ jetbrains-mono ];
+          fonts.packages = with pkgs; [ nerd-fonts.jetbrains-mono ];
           environment.systemPackages = with pkgs; [
             cachix
             inputs.hjem.packages.${pkgs.stdenv.hostPlatform.system}.hjem

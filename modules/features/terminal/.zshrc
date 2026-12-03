@@ -10,28 +10,79 @@
 
 # === Clean Up ===
 [[ -d $ZCACHEDIR ]] || mkdir -p "$ZCACHEDIR"
-[[ -d "${HISTFILE:h}" ]] || mkdir -p "${HISTFILE:h}"
-
 
 # =====================================================================
 # GENERAL
 # =====================================================================
 
-setopt AUTO_CD AUTO_PUSHD PUSHD_MINUS CORRECT EXTENDED_GLOB INTERACTIVE_COMMENTS RM_STAR_WAIT SHARE_HISTORY
-setopt HIST_IGNORE_ALL_DUPS EXTENDED_HISTORY HIST_IGNORE_SPACE HIST_FIND_NO_DUPS
+setopt AUTO_CD AUTO_PUSHD PUSHD_MINUS CORRECT EXTENDED_GLOB INTERACTIVE_COMMENTS RM_STAR_WAIT
 unsetopt BEEP PUSHD_IGNORE_DUPS FLOW_CONTROL HIST_VERIFY HIST_NO_STORE
-export HISTSIZE=10000 SAVEHIST=10000
 unalias run-help 2>/dev/null
 autoload -Uz run-help add-zsh-hook compinit edit-command-line zmv up-line-or-beginning-search down-line-or-beginning-search
 zmodload zsh/stat zsh/datetime zsh/zle
 zle -N edit-command-line
 SPROMPT="Posting cringe I see. Wanna change '%U%F{red}%R%u%f' to '%U%F{blue}%r%f%u'? %F{yellow}ฅ^•ﻌ•^ฅ ~[%fnyae%F{yellow}]%f: "
+#
+# =====================================================================
+# TAB COMPLETION (COMPINIT)
+# =====================================================================
 
-# === Plugins ===
+# === Compdump Configuration ===
+[[ -s "$ZCOMPDUMP"(#qN.m-1) ]] && compinit -C -d "$ZCOMPDUMP" || compinit -d "$ZCOMPDUMP"
+_comp_options+=(globdots)
+
+# === Set Options ===
+setopt ALWAYS_TO_END
+zstyle ':completion:*' menu select
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*:descriptions' format '%B%F{yellow}-- %d --%b%f'
+zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#) ([0-9a-z-]#)*=01;34=01;31=01;33'
+zstyle ':completion:*:*:kill:*:processes' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
+zstyle ':completion:*:*:kill:*' insert-ids single
+zstyle ':completion:*:cd:*' ignore-parents parent pwd
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path $ZCOMPCACHE
+
+# === Fzf-Tab Completion ===
+zstyle ':completion:*' menu no
+zstyle ':fzf-tab:*' fzf-flags --color=fg:1,fg+:2 --bind=tab:accept
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -vF --color --group-directories-first $realpath'
+zstyle ':fzf-tab:complete:ls:*' fzf-preview 'ls -vF --color --group-directories-first $realpath'
+zstyle ':fzf-tab:complete:(-command-|-parameter-|-brace-parameter-|export|unset|expand):*' fzf-preview 'echo ${(P)word}'
+zstyle ':completion:*:*:*:*:processes' command "ps -u $USER -o pid,user,comm -w -w"
+zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-preview '[[ $group == "[process ID]" ]] && ps --pid=$word -o cmd --no-headers -w -w'
+zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-flags --preview-window=down:3:wrap
+zstyle ':completion:*:git-checkout:*' sort false
+zstyle ':fzf-tab:complete:git-(add|diff|restore):*' fzf-preview \
+  'git diff $word | delta'
+zstyle ':fzf-tab:complete:git-log:*' fzf-preview \
+  'git log --color=always $word'
+zstyle ':fzf-tab:complete:git-help:*' fzf-preview \
+  'git help $word | bat -plman --color=always'
+zstyle ':fzf-tab:complete:git-show:*' fzf-preview \
+  'case "$group" in
+    "commit tag") git show --color=always $word ;;
+               *) git show --color=always $word | delta ;;
+  esac'
+zstyle ':fzf-tab:complete:git-checkout:*' fzf-preview \
+  'case "$group" in
+    "recent commit object name") git show --color=always $word | delta ;;
+                "modified file") git diff $word | delta ;;
+                              *) git log --color=always $word ;;
+  esac'
+
+# =====================================================================
+# PLUGINS
+# =====================================================================
 eval "$(starship init zsh)"
 eval "$(direnv hook zsh)"
 source <(fzf --zsh)
 source ${ZDOTDIR}/.antidote.zsh
+
 
 # =====================================================================
 # KEYBINDS
@@ -83,59 +134,14 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 
-# =====================================================================
-# TAB COMPLETION (COMPINIT)
-# =====================================================================
+# === History ===
+setopt HIST_IGNORE_ALL_DUPS EXTENDED_HISTORY HIST_IGNORE_SPACE HIST_FIND_NO_DUPS SHARE_HISTORY
+export HISTFILE="${XDG_STATE_HOME}/zsh/history"
+[[ -d "${HISTFILE:h}" ]] || mkdir -p "${HISTFILE:h}"
+export HISTSIZE=10000 SAVEHIST=10000
+export HISTSIZE=10000
+export SAVEHIST=10000
 
-# === Compdump Configuration ===
-export ZCOMPCACHE="${ZCACHEDIR}/zcompcache-${HOST}-${ZSH_VERSION}"
-export ZCOMPDUMP="${ZCACHEDIR}/zcompdump-${HOST}-${ZSH_VERSION}"
-[[ -s "$ZCOMPDUMP"(#qN.m-1) ]] && compinit -C -d "$ZCOMPDUMP" || compinit -d "$ZCOMPDUMP"
-_comp_options+=(globdots)
-
-# === Set Options ===
-setopt ALWAYS_TO_END
-zstyle ':completion:*' menu select
-zstyle ':completion:*' group-name ''
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-zstyle ':completion:*:descriptions' format '%B%F{yellow}-- %d --%b%f'
-zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#) ([0-9a-z-]#)*=01;34=01;31=01;33'
-zstyle ':completion:*:*:kill:*:processes' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
-zstyle ':completion:*:*:kill:*' insert-ids single
-zstyle ':completion:*:cd:*' ignore-parents parent pwd
-zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path $ZCOMPCACHE
-
-# === Fzf-Tab Completion ===
-zstyle ':completion:*' menu no
-zstyle ':fzf-tab:*' fzf-flags --color=fg:1,fg+:2 --bind=tab:accept
-zstyle ':fzf-tab:*' switch-group '<' '>'
-zstyle ':completion:*:descriptions' format '[%d]'
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -vF --color --group-directories-first $realpath'
-zstyle ':fzf-tab:complete:ls:*' fzf-preview 'ls -vF --color --group-directories-first $realpath'
-zstyle ':fzf-tab:complete:(-command-|-parameter-|-brace-parameter-|export|unset|expand):*' fzf-preview 'echo ${(P)word}'
-zstyle ':completion:*:*:*:*:processes' command "ps -u $USER -o pid,user,comm -w -w"
-zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-preview '[[ $group == "[process ID]" ]] && ps --pid=$word -o cmd --no-headers -w -w'
-zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-flags --preview-window=down:3:wrap
-zstyle ':completion:*:git-checkout:*' sort false
-zstyle ':fzf-tab:complete:git-(add|diff|restore):*' fzf-preview \
-  'git diff $word | delta'
-zstyle ':fzf-tab:complete:git-log:*' fzf-preview \
-  'git log --color=always $word'
-zstyle ':fzf-tab:complete:git-help:*' fzf-preview \
-  'git help $word | bat -plman --color=always'
-zstyle ':fzf-tab:complete:git-show:*' fzf-preview \
-  'case "$group" in
-    "commit tag") git show --color=always $word ;;
-               *) git show --color=always $word | delta ;;
-  esac'
-zstyle ':fzf-tab:complete:git-checkout:*' fzf-preview \
-  'case "$group" in
-    "recent commit object name") git show --color=always $word | delta ;;
-                "modified file") git diff $word | delta ;;
-                              *) git log --color=always $word ;;
-  esac'
 
 # =====================================================================
 # CUSTOM FUNCTIONS

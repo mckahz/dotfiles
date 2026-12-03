@@ -27,6 +27,8 @@ export XDG_TEMPLATES_DIR="${XDG_TEMPLATES_DIR:-$HOME/Templates}"
 
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 export ZCACHEDIR="$XDG_CACHE_HOME/zsh"
+export ZCOMPCACHE="${ZCACHEDIR}/zcompcache-${HOST}-${ZSH_VERSION}"
+export ZCOMPDUMP="${ZCACHEDIR}/zcompdump-${HOST}-${ZSH_VERSION}"
 export GOPATH="$XDG_DATA_HOME/go"
 export GOMODCACHE="$XDG_CACHE_HOME/go/pkg/mod"
 
@@ -38,5 +40,5 @@ export VISUAL="$EDITOR"
 export PAGER="less"
 export MANROFFOPT=-P-cto
 export MANLESS='\ MAN\ PAGE\ for\ $MAN_PN\ (?lline\ %l?L/%L.)\ '
-export MANPAGER="less -Du+B -Dd+61"
+export MANPAGER="less -Du+B -Dd+208"
 export LESS="--use-color -R -DN61 -DP10.61d -DS+kY -P \ ?f%f:Standard input. ?l(line\ %l?L/%L.)\ "
