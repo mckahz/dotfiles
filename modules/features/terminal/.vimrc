@@ -36,6 +36,7 @@ set wildmenu
 set lazyredraw
 set ruler
 set hidden
+set belloff=all
 set noerrorbells
 set novisualbell
 set t_vb=
@@ -119,10 +120,6 @@ augroup END
 set laststatus=2
 set noshowmode
 
-" Code Page 347: ░▒▒▒
-" Powerline : , , , , , , , , , , , , , , , 
-" Powerline : , , , , , , , , , , , , , , , 0
-"             , , , , , , , , , , , , , 
 function! Statusline()
 
   if $__ASCIILIMIT == 1 " limit character set to extended ascii (code page 347)
@@ -133,8 +130,10 @@ function! Statusline()
 
   if &t_Co <= 8 " set colors depending on console's display capability
     let l:bg1='0'   | let l:bg2='0'   | let l:deets='6'
-  else
+  elseif &t_Co <= 16
     let l:bg1='8'   | let l:bg2='8'   | let l:deets='14'
+  else
+    let l:bg1='61' | let l:bg2='8' | let l:deets='14'
   endif
 
   let l:mode = mode()  | let l:curmode='UNKNOWN' | let l:colorA='4' | let l:colorB='15' " initialize variables
@@ -310,6 +309,8 @@ endif
 
 " === Tru-Term ===
 if &t_Co >= 256
+  hi! Visual          ctermfg=NONE      ctermbg=61
+  hi! MatchParen      ctermbg=61
   hi! Question        ctermfg=208
   hi! Yank            ctermfg=15        ctermbg=208
 
@@ -322,6 +323,7 @@ if &t_Co >= 256
     hi! SpecialChar     ctermfg=166
     hi! Delimiter       ctermfg=166
 endif
+
 
 " ==================
 " -> SHELL-SYNTAX <-

@@ -28,6 +28,8 @@
         imagemagick # Edit images
         caligula # Burn ISOs to drives
         ani-cli
+        chafa # Terminal Image Viewer
+        wl-clipboard # Enable Vim Clipboard functionality
       ];
 
       programs.zsh.enable = true;
@@ -43,20 +45,22 @@
         "${osConfig.flake}/modules/features/terminal/starship.toml";
 
       files.".vimrc".source = "${osConfig.flake}/modules/features/terminal/.vimrc";
+      files.".bashrc".source = "${osConfig.flake}/modules/features/terminal/.bashrc";
 
-      files.".zshrc".source = "${osConfig.flake}/modules/features/terminal/.zshrc";
-      files.".zsh_plugins.txt".source = "${osConfig.flake}/modules/features/terminal/.zsh_plugins.txt";
-      files.".zsh_plugins_vim.txt".text = ''
+      files.".zshenv".source = "${osConfig.flake}/modules/features/terminal/.zshenv";
+      xdg.config.files."zsh/.zshrc".source = "${osConfig.flake}/modules/features/terminal/.zshrc";
+      xdg.config.files."zsh/.zsh_plugins.txt".source = "${osConfig.flake}/modules/features/terminal/.zsh_plugins.txt";
+      xdg.config.files."zsh/.zsh_plugins_vim.txt".text = ''
         ${if osConfig.vim then "jeffreytse/zsh-vi-mode" else ""}
       '';
       files.".antidote.zsh".text = ''
         source ${pkgs.antidote}/share/antidote/antidote.zsh
 
-        antidote bundle <~/.zsh_plugins.txt >~/.zsh_plugins.zsh
-        antidote bundle <~/.zsh_plugins_vim.txt >~/.zsh_plugins_vim.zsh
+        antidote bundle <''${ZDOTDIR}/.zsh_plugins.txt >''${ZDOTDIR}/.zsh_plugins.zsh
+        antidote bundle <''${ZDOTDIR}/.zsh_plugins_vim.txt >''${ZDOTDIR}/.zsh_plugins_vim.zsh
 
-        source ~/.zsh_plugins.zsh
-        source ~/.zsh_plugins_vim.zsh
+        source ''${ZDOTDIR}/.zsh_plugins.zsh
+        source ''${ZDOTDIR}/.zsh_plugins_vim.zsh
       '';
     };
   };

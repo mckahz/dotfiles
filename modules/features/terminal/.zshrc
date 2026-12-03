@@ -2,27 +2,20 @@
 # INITIALIZATION
 # =====================================================================
 
-# === Interactivity check ===
-[[ $- != *i* ]] && return
-
 export GOPATH="$XDG_DATA_HOME/go"
 export GOMODCACHE="$XDG_CACHE_HOME/go/pkg/mod"
 export GTK2_RC_FILES="$XDG_CONFIG_HOME/gtk-2.0/gtkrc":"$XDG_CONFIG_HOME/gtk-2.0/gtkrc.mine"
 
-[[ $- == *i* && $TERM == 'linux' ]] && export TERM='linux-16color'
+[[ $TERM == 'linux' ]] && export TERM='linux-16color'
 [[ $TERM == (linux|linux-16color) ]] && export __ASCIILIMIT=1
 
+# === Set Env Params ===
 export EDITOR="vim"
 export VISUAL="$EDITOR"
 export PAGER="less"
-
-export GCM_CREDENTIAL_STORE="pass"
-export GPG_TTY="$TTY"
-
 export MANROFFOPT=-P-cto
 export MANLESS='\ MAN\ PAGE\ for\ $MAN_PN\ (?lline\ %l?L/%L.)\ '
 export MANPAGER="less -Du+B -Dd+208"
-
 export LESS="--use-color -R -DN239 -DP10.239d -DS+kY -P \ ?f%f:Standard input. ?l(line\ %l?L/%L.)\ "
 
 # =====================================================================
@@ -37,6 +30,12 @@ unalias run-help 2>/dev/null
 autoload -Uz run-help add-zsh-hook compinit edit-command-line zmv up-line-or-beginning-search down-line-or-beginning-search
 zmodload zsh/stat zsh/datetime zsh/zle
 zle -N edit-command-line
+
+# === Plugins ===
+eval "$(starship init zsh)"
+eval "$(direnv hook zsh)"
+source <(fzf --zsh)
+source ${HOME}/.antidote.zsh
 
 # =====================================================================
 # KEYBINDS
@@ -88,6 +87,39 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 
+# =====================================================================
+# TAB COMPLETION (COMPINIT)
+# =====================================================================
+
+# === Fzf-Tab Completion ===
+zstyle ':completion:*' menu no
+zstyle ':fzf-tab:*' fzf-flags --color=fg:1,fg+:2 --bind=tab:accept
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -vF --color --group-directories-first $realpath'
+zstyle ':fzf-tab:complete:ls:*' fzf-preview 'ls -vF --color --group-directories-first $realpath'
+zstyle ':fzf-tab:complete:(-command-|-parameter-|-brace-parameter-|export|unset|expand):*' fzf-preview 'echo ${(P)word}'
+zstyle ':completion:*:*:*:*:processes' command "ps -u $USER -o pid,user,comm -w -w"
+zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-preview '[[ $group == "[process ID]" ]] && ps --pid=$word -o cmd --no-headers -w -w'
+zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-flags --preview-window=down:3:wrap
+zstyle ':completion:*:git-checkout:*' sort false
+zstyle ':fzf-tab:complete:git-(add|diff|restore):*' fzf-preview \
+  'git diff $word | delta'
+zstyle ':fzf-tab:complete:git-log:*' fzf-preview \
+  'git log --color=always $word'
+zstyle ':fzf-tab:complete:git-help:*' fzf-preview \
+  'git help $word | bat -plman --color=always'
+zstyle ':fzf-tab:complete:git-show:*' fzf-preview \
+  'case "$group" in
+    "commit tag") git show --color=always $word ;;
+               *) git show --color=always $word | delta ;;
+  esac'
+zstyle ':fzf-tab:complete:git-checkout:*' fzf-preview \
+  'case "$group" in
+    "recent commit object name") git show --color=always $word | delta ;;
+                "modified file") git diff $word | delta ;;
+                              *) git log --color=always $word ;;
+  esac'
 
 # =====================================================================
 # CUSTOM FUNCTIONS
@@ -189,12 +221,8 @@ bindkey '^Gc' ez_gitcommit
 bindkey '^Gp' ez_gitpush
 
 # =====================================================================
-# PLUGINS
+# TAB COMPLETION (COMPINIT)
 # =====================================================================
-eval "$(starship init zsh)"
-eval "$(direnv hook zsh)"
-source <(fzf --zsh)
-source ./.antidote.zsh
 
 # === Fzf-Tab Completion ===
 zstyle ':completion:*' menu no
